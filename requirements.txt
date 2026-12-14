@@ -1,8 +1,9 @@
+duckdb
+pyarrow
+pandas
+dbt-core
+dbt-duckdb
+scikit-learn
 fastapi
 uvicorn
-sqlalchemy
-pyyaml
-sqlparse
-click
 requests
-pydantic

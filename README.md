@@ -1,55 +1,63 @@
-# DataPact — Automated Data Contract & Lineage Gateway
+# FinOpsFlow — Cloud Cost Intelligence & Unit Economics Engine
 
-**DataPact** is an automated data contract enforcement and SQL lineage gateway designed to prevent silent schema drift and breaking downstream pipeline failures before SQL changes reach production.
+**FinOpsFlow** is a cloud cost intelligence and unit economics engine that ingests billing and usage telemetry into an analytical lakehouse, models cost allocation and unit metrics, detects anomalous spend spikes, and serves actionable insights via an API and interactive dashboard.
 
 ---
 
 ## Problem Statement
 
-Modern data platforms evolve rapidly through SQL migrations and ad-hoc schema changes. Without automated governance:
+Engineering and finance teams often struggle to connect cloud infrastructure bills to business outcomes:
 
-- **Silent Breaking Changes:** Dropping, renaming, or altering column types in upstream tables frequently breaks downstream dashboards, ML features, and ETL jobs.
-- **Disconnected Documentation:** Static wikis and spreadsheets quickly fall out of sync with actual database schemas and dependencies.
-- **Late Failure Detection:** Schema mismatches are typically discovered in production after pipelines fail rather than during code review.
+- **Opaque Cloud Spend:** Raw billing exports are massive, fragmented across services/tags, and difficult to query quickly.
+- **Missing Unit Economics:** Teams track total monthly spend without knowing cost per customer, API request, tenant, or deployment.
+- **Delayed Anomaly Detection:** Runaway clusters, misconfigured autoscaling, or orphaned resources are frequently discovered weeks later on the invoice.
 
-DataPact solves this by treating schemas as versioned **YAML data contracts** and acting as a **gateway** that parses SQL migrations, maps column/table lineage, and blocks unapproved breaking changes in CI/CD.
+FinOpsFlow transforms raw cloud billing and usage data into queryable Parquet tables in DuckDB, applies dbt transformations for unit-economics modeling, flags anomalies with machine learning, and exposes everything through FastAPI and React.
 
 ---
 
 ## Architecture
 
-DataPact connects declarative contract definitions, a centralized metadata registry, a SQL-aware CLI, CI/CD automation, and a visual lineage dashboard:
+FinOpsFlow separates raw storage, analytical modeling, anomaly detection, serving APIs, and visualization:
 
 ```text
 +-------------------+       +------------------------+       +----------------------+
-|  contracts/       | ----> |  cli/                  | ----> |  registry/           |
-|  YAML Contracts   |       |  SQL Parser & Checker  |       |  FastAPI + SQLAlchemy |
+|  data/raw/        | ----> |  ingestion/            | ----> |  data/parquet/       |
+|  Raw Billing Data |       |  Pandas + PyArrow ETL  |       |  Columnar Lakehouse  |
 +-------------------+       +------------------------+       +----------------------+
-                                       ^                                |
-                                       |                                v
-                            +------------------------+       +----------------------+
-                            |  .github/workflows/    |       |  frontend/           |
-                            |  PR Migration Gate     |       |  React Lineage UI    |
-                            +------------------------+       +----------------------+
+                                                                        |
+                                                                        v
++-------------------+       +------------------------+       +----------------------+
+|  frontend/        | <---- |  api/                  | <---- |  dbt_models/         |
+|  React Dashboard  |       |  FastAPI + DuckDB API  |       |  dbt-duckdb Models   |
++-------------------+       +------------------------+       +----------------------+
+                                       ^
+                                       |
+                            +------------------------+
+                            |  anomaly/              |
+                            |  scikit-learn Detector |
+                            +------------------------+
 ```
 
 ### Repository Layout
 
-- `contracts/` — Declarative YAML data contracts specifying datasets, schema definitions, owners, and compatibility rules.
-- `registry/` — FastAPI service backed by SQLAlchemy for storing contract versions, table schemas, and upstream/downstream lineage metadata.
-- `cli/` — Command-line gateway tool using `sqlparse` and `click` to analyze SQL migrations, extract lineage, and validate changes against the registry.
-- `migrations/` — SQL migration files validated by DataPact prior to deployment.
-- `frontend/` — React web interface for exploring dataset contracts, schema versions, and interactive lineage graphs.
-- `.github/workflows/` — GitHub Actions workflows for automated pull-request contract and lineage verification.
+- `data/raw/` — Raw cloud billing, usage, and business-metric datasets prior to processing.
+- `data/parquet/` — Optimized Parquet files queried by DuckDB and downstream pipelines.
+- `ingestion/` — Python ingestion pipelines (`pandas`, `pyarrow`, `duckdb`) converting raw billing exports into Parquet.
+- `dbt_models/` — `dbt-core` and `dbt-duckdb` SQL models transforming cost tables into service, team, and unit-economics metrics.
+- `anomaly/` — Spend anomaly detection using `scikit-learn` to flag abnormal cost spikes and drift.
+- `api/` — `FastAPI` + `uvicorn` backend exposing cost breakdowns, unit economics, and anomaly endpoints.
+- `frontend/` — React web interface for exploring cloud spend, unit economics, and cost anomalies.
 
 ---
 
 ## Tech Stack
 
-- **Backend API & Registry:** Python, FastAPI, Uvicorn, SQLAlchemy, Pydantic
-- **CLI & SQL Analysis:** Click, `sqlparse`, PyYAML, Requests
+- **Analytical Lakehouse & ETL:** DuckDB, PyArrow, Pandas
+- **Data Modeling:** dbt (`dbt-core`, `dbt-duckdb`)
+- **Anomaly Detection:** scikit-learn
+- **Backend API:** Python, FastAPI, Uvicorn, Requests
 - **Frontend:** Node.js, React
-- **Automation:** GitHub Actions
 
 ---
 
@@ -66,8 +74,8 @@ DataPact connects declarative contract definitions, a centralized metadata regis
 1. Clone the repository and navigate to the project root:
 
    ```bash
-   git clone <repository-url>
-   cd <repository-directory>
+   git clone https://github.com/Vaishnavi45-code/FinOpsFlow.git
+   cd FinOpsFlow
    ```
 
 2. Create and activate a virtual environment:

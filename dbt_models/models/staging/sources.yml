@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: raw_finops
+    description: "Unified multi-cloud FOCUS 1.0 billing and daily active user tables loaded into DuckDB."
+    schema: main
+    tables:
+      - name: focus_billing
+        description: "Unified AWS CUR and Azure Cost Management billing records normalized to FOCUS 1.0."
+        columns:
+          - name: ChargePeriodStart
+            description: "Billing usage date (DATE, YYYY-MM-DD)."
+          - name: ProviderName
+            description: "Cloud provider name (AWS or Azure)."
+          - name: ServiceName
+            description: "Cloud service or meter category name."
+          - name: RegionName
+            description: "Cloud deployment region or location."
+          - name: EffectiveCost
+            description: "Unblended / effective cloud spend in USD."
+          - name: BilledCost
+            description: "Invoiced / blended cloud spend in USD."
+          - name: ConsumedQuantity
+            description: "Consumed resource quantity."
+          - name: ConsumedUnit
+            description: "Unit of measure for ConsumedQuantity."
+          - name: Environment
+            description: "Deployment environment tag (prod, staging, dev)."
+
+      - name: daily_active_users
+        description: "Daily user activity and API request metrics matching the 90-day billing window."
+        columns:
+          - name: date
+            description: "Activity date (DATE, YYYY-MM-DD)."
+          - name: total_dau
+            description: "Total daily active users."
+          - name: premium_users
+            description: "Active users on paid plans."
+          - name: free_tier_users
+            description: "Active users on free tier."
+          - name: api_requests_count
+            description: "Total daily API requests processed."

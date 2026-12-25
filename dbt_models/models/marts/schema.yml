@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: fct_daily_cloud_cost
+    description: "Daily multi-cloud effective cost, billed cost, and usage aggregated by provider, service, and environment."
+    columns:
+      - name: charge_date
+        description: "Calendar date of cloud resource usage (YYYY-MM-DD)."
+        data_tests:
+          - not_null
+      - name: provider_name
+        description: "Cloud provider name (AWS or Azure)."
+        data_tests:
+          - not_null
+      - name: service_name
+        description: "Normalized cloud service or meter category name."
+        data_tests:
+          - not_null
+      - name: environment
+        description: "Deployment environment tag (prod, staging, dev, or unknown)."
+      - name: total_effective_cost
+        description: "Total daily effective cloud spend in USD."
+        data_tests:
+          - not_null
+      - name: total_billed_cost
+        description: "Total daily invoiced/blended cloud spend in USD."
+      - name: total_consumed_quantity
+        description: "Total consumed resource units for the service and environment."
+      - name: line_item_count
+        description: "Number of FOCUS 1.0 billing line items aggregated."
+
+  - name: fct_unit_economics
+    description: "Daily cloud spend joined with DAU and API request volume to compute unit economics KPIs."
+    columns:
+      - name: charge_date
+        description: "Calendar date of spend and user activity (unique primary key)."
+        data_tests:
+          - unique
+          - not_null
+      - name: daily_total_cost
+        description: "Combined AWS and Azure daily effective cloud spend in USD."
+        data_tests:
+          - not_null
+      - name: aws_cost
+        description: "Daily AWS effective cloud spend in USD."
+      - name: azure_cost
+        description: "Daily Azure effective cloud spend in USD."
+      - name: total_dau
+        description: "Total daily active users across all tiers."
+      - name: premium_users
+        description: "Daily active users on paid plans."
+        data_tests:
+          - not_null
+      - name: free_tier_users
+        description: "Daily active users on the free tier."
+      - name: api_requests_count
+        description: "Total daily API requests processed."
+      - name: cost_per_dau
+        description: "Daily cloud cost divided by total DAU (USD per active user)."
+      - name: cost_per_premium_user
+        description: "Daily cloud cost divided by premium users (USD per paying user)."
+        data_tests:
+          - not_null
+      - name: cost_per_1k_api_requests
+        description: "Daily cloud cost per 1,000 API requests in USD."
